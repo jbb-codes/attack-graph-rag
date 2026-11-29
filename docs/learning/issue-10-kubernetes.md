@@ -4,7 +4,7 @@ What was built: plain YAML files in `k8s/` that run the same system as Compose (
 
 Related: [glossary](glossary.md), [Python for Node/TS developers](python-for-node-devs.md), [issue #9](issue-09-docker-compose.md), [decisions](../decisions.md).
 
-Note: this was written on a machine with no Docker, kind or kubectl. The tests check the YAML offline; nothing has run on a real cluster yet. Run `scripts/k8s-smoke.sh` once to prove it.
+Note: this was first written on a machine with no Docker, kind or kubectl, so the tests only checked the YAML offline. It has since run on a real kind cluster (issue #27): `scripts/k8s-smoke.sh` passed on 2026-11-26, and the walkthrough below was done by hand on 2026-11-28, including the pod-deletion persistence test.
 
 ## New ideas in plain English
 
