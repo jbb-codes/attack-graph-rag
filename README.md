@@ -60,7 +60,7 @@ flowchart TD
 1. **Question:** you type something like "how do attackers get in through email?".
 2. **CLI / HTTP API:** the front door. Rejects empty or too-long questions, rate-limits, and always replies in the same `{success, data, error}` shape.
 3. **ask(question):** the single function that runs steps 4 to 11. The CLI and API both call it.
-4. **Chroma search:** Chroma is a vector database. Every technique was *embedded* earlier (turned into a list of numbers for its meaning, by the MiniLM model). Your question is embedded the same way, and Chroma returns the techniques with the closest numbers.
+4. **Chroma search:** Chroma is a vector database. Every technique was _embedded_ earlier (turned into a list of numbers for its meaning, by the MiniLM model). Your question is embedded the same way, and Chroma returns the techniques with the closest numbers.
 5. **Candidates:** the closest techniques. Any hit farther than cosine distance 0.75 is dropped as not relevant.
 6. **Not found:** if no candidate is left, we stop and say so. The LLM is never called.
 7. **Graph lookup:** for each candidate, a SPARQL query on the knowledge graph fetches exact facts.
@@ -182,13 +182,13 @@ uv run attack-graph ask "how do attackers get in through email?"
 
 Honest summary of what has and has not been run. The full table is in [docs/operations.md](docs/operations.md#verification-status).
 
-- **Verified:** the offline test suite; the CLI and HTTP API in offline mode (the demo above); the Docker images and Compose stack (`scripts/compose-smoke.sh` passes all 5 checks, run 2026-11-24, after one fix: the Chroma data folder was not writable by the non-root user); the full v20.1 load, index, search and ask run natively against real Oxigraph and Chroma servers (per the issue #9 notes); source security scans.
-- **Written but never run:** Kubernetes manifests (kind is not installed, so `scripts/k8s-smoke.sh` has not run) and the container image scan (trivy is not installed). Run `scripts/k8s-smoke.sh` and `scripts/security-scan.sh images` before relying on them.
+- **Verified:** the offline test suite; the CLI and HTTP API in offline mode (the demo above); the Docker images and Compose stack (`scripts/compose-smoke.sh` passes all 5 checks, run 2026-11-24, after one fix: the Chroma data folder was not writable by the non-root user); the full v20.1 load, index, search and ask run natively against real Oxigraph and Chroma servers (per the issue #9 notes); source security scans; the Kubernetes manifests on a local kind cluster (`scripts/k8s-smoke.sh` passes all 6 checks, run 2026-11-26 with nothing to fix, and a manual walkthrough on 2026-11-28 showed the answer and the one-off setup Job survive deleting every pod).
+- **Written but never run:** the container image scan (trivy is not installed). Run `scripts/security-scan.sh images` before relying on it.
 - **Not run against a real model:** `ask` with Claude and the eval set. Eval expectations are untuned.
 
 ## Future improvements
 
-- Run the unverified pieces and fix what they turn up (Docker, Kubernetes, image scan, real-model evals); tune eval expectations and the 0.75 "not relevant" distance.
+- Run the unverified pieces and fix what they turn up (image scan, real-model evals); tune eval expectations and the 0.75 "not relevant" distance.
 - Better retrieval: on the full data Phishing is in the top 10 but not the top 5 for the email question. Try a larger embedding model or re-ranking using the graph.
 - Swap Chroma for pgvector; the vector store is behind a two-method interface. This would also remove the Chroma server advisories (no fix exists yet).
 - Add an LLM judge to the evals, with care for its own injection risk.
